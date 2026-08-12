@@ -7,6 +7,10 @@ export const MCP_TOOL_DESCRIPTIONS = {
     "Add a job application to JobSync. Resolves or creates company, job title, location, and source by name. Returns a transparency report of what was matched vs. created.",
   find_job:
     "Look up whether a job posting is already saved in JobSync, by URL. Call this before add_job when re-running a search. With no URL to look up, use add_job's upsert instead of skipping dedupe.",
+  list_jobs:
+    "List the user's saved job applications, with optional filters by status, applied, and company name. Returns id, company, title, status, applied date, match score, salary range, and tags for each job. Use this to survey the board, prepare a weekly review, or find a jobId to pass to get_job or update_job.",
+  get_job:
+    "Fetch the full detail of a single saved job application by its id (as returned by list_jobs, find_job, or add_job). Returns description, company, title, status, location, source, dates, salary range, match score, tags, notes, and MCP provenance.",
   update_job:
     "Correct or enrich a job previously added through MCP. Only the fields you supply change. Supplying a fuller jobDescription re-classifies the posting and requests a fresh match analysis — use this instead of re-adding with allowDuplicate.",
   add_question:

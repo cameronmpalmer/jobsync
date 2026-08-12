@@ -148,6 +148,52 @@ export const McpFindJobInputShape = {
 export const McpFindJobSchema = z.object(McpFindJobInputShape);
 export type McpFindJobInput = z.infer<typeof McpFindJobSchema>;
 
+// list_jobs — read-side enumeration. This is the tool that makes weekly
+// review possible over MCP: filter by status / applied / company and get
+// back the board as text. Scoped to the caller's user id in the handler.
+export const McpListJobsInputShape = {
+  status: z
+    .preprocess(
+      (v) => (typeof v === "string" ? v.toLowerCase() : v),
+      z.enum(JOB_STATUS_VALUES),
+    )
+    .optional()
+    .describe(`Only return jobs in this status. One of: ${JOB_STATUS_VALUES.join(", ")}.`),
+  applied: z
+    .boolean()
+    .optional()
+    .describe("Only return jobs that have been applied to (true) or not (false)."),
+  company: z
+    .string()
+    .min(1)
+    .optional()
+    .describe("Case-insensitive substring match on company name, e.g. 'Acme'."),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(200)
+    .default(50)
+    .describe("Maximum number of jobs to return (1-200, default 50)."),
+};
+
+export const McpListJobsSchema = z.object(McpListJobsInputShape);
+export type McpListJobsInput = z.infer<typeof McpListJobsSchema>;
+
+// get_job — full detail for one job by id. Ids come from list_jobs,
+// find_job, or add_job. Scoped to the caller's user id in the handler.
+export const McpGetJobInputShape = {
+  jobId: z
+    .string()
+    .min(1)
+    .describe(
+      "The id of the job to fetch, as returned by list_jobs, find_job, or add_job.",
+    ),
+};
+
+export const McpGetJobSchema = z.object(McpGetJobInputShape);
+export type McpGetJobInput = z.infer<typeof McpGetJobSchema>;
+
 // update_job — every field except jobId is optional; only supplied fields
 // change. Mirrors add_job's field names exactly.
 export const McpUpdateJobInputShape = {

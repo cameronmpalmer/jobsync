@@ -21,6 +21,10 @@ import {
   McpAddJobsBatchSchema,
   McpSaveMatchResultsBatchInputShape,
   McpSaveMatchResultsBatchSchema,
+  McpListJobsInputShape,
+  McpListJobsSchema,
+  McpGetJobInputShape,
+  McpGetJobSchema,
 } from "@/models/mcp.schema";
 import { handleAddJob } from "@/lib/mcp/tools/addJob";
 import { handleAddQuestion } from "@/lib/mcp/tools/addQuestion";
@@ -31,6 +35,8 @@ import { handleFindJob } from "@/lib/mcp/tools/findJob";
 import { handleUpdateJob } from "@/lib/mcp/tools/updateJob";
 import { handleAddJobsBatch } from "@/lib/mcp/tools/addJobsBatch";
 import { handleSaveMatchResultsBatch } from "@/lib/mcp/tools/saveMatchResultsBatch";
+import { handleListJobs } from "@/lib/mcp/tools/listJobs";
+import { handleGetJob } from "@/lib/mcp/tools/getJob";
 
 function isMcpEnabled(): boolean {
   const env = process.env.MCP_ENABLED;
@@ -128,6 +134,52 @@ async function handler(req: Request): Promise<Response> {
         };
       }
       return handleUpdateJob(parsed.data, userId);
+    },
+  );
+
+  server.tool(
+    "list_jobs",
+    MCP_TOOL_DESCRIPTIONS.list_jobs,
+    McpListJobsInputShape,
+    async (rawInput) => {
+      if (!auth.scopes.includes("jobs:write")) {
+        return {
+          content: [
+            { type: "text" as const, text: "Insufficient scope. Required: jobs:write" },
+          ],
+        };
+      }
+      const parsed = McpListJobsSchema.safeParse(rawInput);
+      if (!parsed.success) {
+        const issues = parsed.error.issues.map((i) => i.message).join("; ");
+        return {
+          content: [{ type: "text" as const, text: `Validation error: ${issues}` }],
+        };
+      }
+      return handleListJobs(parsed.data, userId);
+    },
+  );
+
+  server.tool(
+    "get_job",
+    MCP_TOOL_DESCRIPTIONS.get_job,
+    McpGetJobInputShape,
+    async (rawInput) => {
+      if (!auth.scopes.includes("jobs:write")) {
+        return {
+          content: [
+            { type: "text" as const, text: "Insufficient scope. Required: jobs:write" },
+          ],
+        };
+      }
+      const parsed = McpGetJobSchema.safeParse(rawInput);
+      if (!parsed.success) {
+        const issues = parsed.error.issues.map((i) => i.message).join("; ");
+        return {
+          content: [{ type: "text" as const, text: `Validation error: ${issues}` }],
+        };
+      }
+      return handleGetJob(parsed.data, userId);
     },
   );
 

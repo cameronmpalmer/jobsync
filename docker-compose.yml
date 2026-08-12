@@ -1,9 +1,11 @@
 services:
   app:
-    image: ghcr.io/gsync/jobsync:latest
+    build:
+      context: .
+    image: jobsync:local
     container_name: jobsync_app
     ports:
-      - "3737:3737"
+      - "100.123.82.89:3737:3737"
     environment:
       - NODE_ENV=production
       - MCP_ENABLED=${MCP_ENABLED:-true}
