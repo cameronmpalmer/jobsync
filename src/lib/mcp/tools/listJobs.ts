@@ -21,6 +21,14 @@ export async function handleListJobs(
   try {
     const where: Record<string, unknown> = { userId };
     if (input.status) where.Status = { value: input.status };
+    // Top-level tier ("1".."5") matches all sub-tiers via prefix ("1a","1b","1c");
+    // a sub-tier ("1a") matches exactly. This is what makes "Tier 1 only"
+    // weekly reviews a single call.
+    if (input.tier) {
+      where.tier = /^[1-5]$/.test(input.tier)
+        ? { startsWith: input.tier }
+        : input.tier;
+    }
     if (input.applied !== undefined) where.applied = input.applied;
     if (input.company) where.Company = { label: { contains: input.company } };
 
@@ -36,6 +44,7 @@ export async function handleListJobs(
         appliedDate: true,
         matchScore: true,
         salaryRange: true,
+        tier: true,
         Status: { select: { value: true } },
         JobTitle: { select: { label: true } },
         Company: { select: { label: true } },
@@ -63,15 +72,16 @@ export async function handleListJobs(
           ? "applied (no date)"
           : "not applied";
       const salary = job.salaryRange ? ` [${job.salaryRange}]` : "";
+      const tier = job.tier ? ` [T${job.tier}]` : "";
       return (
         `- ${job.id} | ${company} | ${title} | ${status} | applied: ${appliedDate} | ` +
-        `match: ${score} | tags: ${tags}${salary}`
+        `match: ${score} | tags: ${tags}${tier}${salary}`
       );
     });
 
     const filterNote =
-      input.status || input.applied !== undefined || input.company
-        ? ` (filtered: status=${input.status ?? "-"}, applied=${input.applied ?? "-"}, company=${input.company ?? "-"})`
+      input.status || input.tier || input.applied !== undefined || input.company
+        ? ` (filtered: status=${input.status ?? "-"}, tier=${input.tier ?? "-"}, applied=${input.applied ?? "-"}, company=${input.company ?? "-"})`
         : "";
 
     return {

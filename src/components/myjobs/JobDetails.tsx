@@ -2,7 +2,7 @@
 import { format } from "date-fns";
 import { Badge } from "../ui/badge";
 import { StatusBadge } from "../StatusBadge";
-import { getJobStatusBadgeColor } from "@/lib/badge-colors";
+import { getJobStatusBadgeColor, getTierBadgeColor } from "@/lib/badge-colors";
 import { formatUrl } from "@/lib/utils";
 import {
   Company,
@@ -315,6 +315,15 @@ function JobDetails({
                   <span className="hidden sm:inline">Delete</span>
                 </Button>
               </div>
+              {job.tier && (
+                <Badge
+                  variant="secondary"
+                  className={`h-5 px-1.5 py-0 text-xs text-white ${getTierBadgeColor(job.tier)}`}
+                  title={`Fit tier ${job.tier}`}
+                >
+                  Fit tier: T{job.tier}
+                </Badge>
+              )}
               {job.matchScore != null && (
                 <div className="flex flex-col items-center gap-1">
                   <CircularScore score={job.matchScore} size="md" />

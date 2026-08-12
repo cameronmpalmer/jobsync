@@ -20,6 +20,7 @@ export async function createJobRecord(fields: {
   tagIds?: string[];
   createdVia?: string | null;
   descriptionCompleteness?: string | null;
+  tier?: string | null;
 }) {
   const { tagIds = [], ...rest } = fields;
   return prisma.job.create({

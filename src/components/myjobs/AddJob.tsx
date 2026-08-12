@@ -121,6 +121,7 @@ export function AddJob({
     dueDate: addDays(new Date(), 3),
     status: jobStatuses[0]?.id,
     salaryRange: "1",
+    tier: "",
     jobUrl: "",
     jobDescription: "N/A",
     location: locations.find((l) => l.id === lastLocationId)?.id,
@@ -172,6 +173,7 @@ export function AddJob({
         status: editJob.Status.id,
         dueDate: editJob.dueDate,
         salaryRange: editJob.salaryRange,
+        tier: editJob.tier ?? "",
         jobDescription: editJob.description,
         applied: editJob.applied,
         jobUrl: editJob.jobUrl ?? "",
@@ -551,6 +553,38 @@ export function AddJob({
                           <SelectFormCtrl
                             label="Salary Range"
                             options={SALARY_RANGES}
+                            field={field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                {/* Fit Tier */}
+                <div>
+                  <FormField
+                    control={form.control}
+                    name="tier"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fit Tier</FormLabel>
+                        <FormControl>
+                          <SelectFormCtrl
+                            label="Fit Tier"
+                            options={[
+                              { label: "Unevaluated", value: "" },
+                              { label: "Tier 1a — AI platform / LLM infra / devtools", value: "1a" },
+                              { label: "Tier 1b — Internal AI applications", value: "1b" },
+                              { label: "Tier 1c — Product-side applied AI", value: "1c" },
+                              { label: "Tier 2a — Fails LLM-daily", value: "2a" },
+                              { label: "Tier 2b — Fails internal (FDE/applied AI)", value: "2b" },
+                              { label: "Tier 2c — Fails growth", value: "2c" },
+                              { label: "Tier 3 — One qualifier", value: "3" },
+                              { label: "Tier 4 — Escalation state", value: "4" },
+                              { label: "Tier 5 — Disqualified / not interested", value: "5" },
+                            ]}
                             field={field}
                           />
                         </FormControl>

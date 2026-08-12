@@ -946,6 +946,7 @@ describe("jobActions", () => {
           jobUrl: jobData.jobUrl,
           applied: jobData.applied,
           resumeId: jobData.resume,
+          tier: null,
         },
       });
     });
@@ -975,6 +976,7 @@ describe("jobActions", () => {
           userId: mockUser.id,
           applied: jobData.applied,
           resumeId: jobData.resume,
+          tier: null,
         },
       });
       expect(result).toEqual({ data: jobData, success: true });

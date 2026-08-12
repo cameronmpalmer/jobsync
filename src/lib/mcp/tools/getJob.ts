@@ -34,6 +34,7 @@ export async function handleGetJob(
         dueDate: true,
         salaryRange: true,
         matchScore: true,
+        tier: true,
         createdVia: true,
         Status: { select: { value: true } },
         JobTitle: { select: { label: true } },
@@ -75,11 +76,13 @@ export async function handleGetJob(
     const provenance = job.createdVia
       ? `\nAdded via MCP (token: ${job.createdVia})`
       : "\nAdded via web UI";
+    const tierLine = job.tier ? `\nTier: T${job.tier}` : "\nTier: unevaluated";
 
     const text =
       `Job: ${title} @ ${company}\n` +
       `ID: ${job.id}\n` +
       `Status: ${status}\n` +
+      `${tierLine}\n` +
       `Type: ${job.jobType}${job.workplaceType ? ` (${job.workplaceType})` : ""}\n` +
       `Location: ${location}\n` +
       `Source: ${source}\n` +

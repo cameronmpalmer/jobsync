@@ -260,6 +260,7 @@ describe("AddJob Component", () => {
         dueDate: expect.any(Date),
         dateApplied: undefined,
         salaryRange: "1",
+        tier: "",
         jobDescription: "<p>New Job Description</p>",
         jobUrl: "",
         applied: false,

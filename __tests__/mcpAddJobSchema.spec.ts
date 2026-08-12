@@ -37,3 +37,42 @@ describe("workplaceType schema", () => {
     expect(AgentAddJobSchema.parse({ company: "Acme", jobTitle: "Engineer", workplaceType: "On-site" }).workplaceType).toBe("Onsite");
   });
 });
+
+describe("tier schema", () => {
+  const tier = (shape: Record<string, z.ZodTypeAny>) =>
+    z.object({ tier: shape.tier });
+
+  it("accepts canonical tier values", () => {
+    for (const t of ["1a", "1b", "1c", "2a", "2b", "2c", "3", "4", "5"]) {
+      expect(tier(McpAddJobInputShape as any).parse({ tier: t }).tier).toBe(t);
+    }
+  });
+
+  it("folds case and a T prefix like status does", () => {
+    expect(tier(McpAddJobInputShape as any).parse({ tier: "1A" }).tier).toBe("1a");
+    expect(tier(McpAddJobInputShape as any).parse({ tier: "T1B" }).tier).toBe("1b");
+    expect(tier(McpAddJobInputShape as any).parse({ tier: "t2c" }).tier).toBe("2c");
+  });
+
+  it("stays optional (unevaluated)", () => {
+    expect(tier(McpAddJobInputShape as any).parse({}).tier).toBeUndefined();
+  });
+
+  it("rejects invalid tier values", () => {
+    expect(tier(McpAddJobInputShape as any).safeParse({ tier: "6" }).success).toBe(false);
+    expect(tier(McpAddJobInputShape as any).safeParse({ tier: "tier1" }).success).toBe(false);
+    expect(tier(McpAddJobInputShape as any).safeParse({ tier: "1" }).success).toBe(false);
+  });
+
+  it("exposes the options as a JSON-schema enum", () => {
+    const json: any = z.toJSONSchema(tier(McpAddJobInputShape as any));
+    expect([...(json.properties.tier.enum as string[])].sort()).toEqual(
+      ["1a", "1b", "1c", "2a", "2b", "2c", "3", "4", "5"],
+    );
+  });
+
+  it("carries the same field into update_job and list_jobs", () => {
+    expect(tier(McpUpdateJobInputShape as any).parse({ tier: "2c" }).tier).toBe("2c");
+    expect(tier({ tier: (McpAddJobInputShape as any).tier }).parse({ tier: "5" }).tier).toBe("5");
+  });
+});

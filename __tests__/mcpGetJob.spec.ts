@@ -53,6 +53,7 @@ describe("handleGetJob", () => {
       dueDate: new Date("2026-09-01T10:00:00Z"),
       salaryRange: "$150k-$180k",
       matchScore: 82,
+      tier: "2b",
       createdVia: "my-token",
       Status: { value: "interview" },
       JobTitle: { label: "AI Solutions Engineer" },
@@ -76,6 +77,7 @@ describe("handleGetJob", () => {
     expect(text).toContain("82%");
     expect(text).toContain("$150k-$180k");
     expect(text).toContain("Remote, AI");
+    expect(text).toContain("Tier: T2b");
     expect(text).toContain("Recruiter call Thursday");
     expect(text).toContain("my-token");
   });

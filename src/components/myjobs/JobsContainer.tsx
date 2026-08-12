@@ -434,6 +434,11 @@ function JobsContainer({
                   <SelectLabel>Filter by</SelectLabel>
                   <SelectSeparator />
                   <SelectItem value="none">None</SelectItem>
+                  <SelectItem value="tier:1">Tier 1</SelectItem>
+                  <SelectItem value="tier:2">Tier 2</SelectItem>
+                  <SelectItem value="tier:3">Tier 3</SelectItem>
+                  <SelectItem value="tier:4">Tier 4</SelectItem>
+                  <SelectItem value="tier:5">Tier 5</SelectItem>
                   <SelectItem value="applied">Applied</SelectItem>
                   <SelectItem value="interview">Interview</SelectItem>
                   <SelectItem value="draft">Draft</SelectItem>

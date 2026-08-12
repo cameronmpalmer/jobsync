@@ -4,6 +4,46 @@ import { WORKPLACE_TYPES, matchEnumEntry } from "@/models/job.model";
 
 // An enum rather than a described string, for the same reason status is one:
 // a small local model fills an enum-constrained slot and ignores prose hints.
+export const JOB_TIER_VALUES = [
+  "1a", "1b", "1c",
+  "2a", "2b", "2c",
+  "3", "4", "5",
+] as const;
+
+export const JOB_TIER_ENUM = z.enum(JOB_TIER_VALUES);
+
+const tierField = z
+  .preprocess(
+    (v) =>
+      typeof v === "string"
+        ? v.toLowerCase().replace(/^t/, "")
+        : v,
+    z.enum(JOB_TIER_VALUES),
+  )
+  .optional()
+  .describe(
+    `Fit-tier classification from the W-2 search taxonomy. One of: ${JOB_TIER_VALUES.join(", ")}. Null/omitted = unevaluated.`,
+  );
+
+// list_jobs tier filter: also accepts a top-level tier ("1".."5") which the
+// handler expands to a prefix match over sub-tiers ("1a","1b","1c"), so
+// "Tier 1 only" weekly reviews are a single call.
+const TIER_FILTER_VALUES = [...JOB_TIER_VALUES, "1", "2", "3", "4", "5"] as const;
+const tierFilterField = z
+  .preprocess(
+    (v) =>
+      typeof v === "string"
+        ? v.toLowerCase().replace(/^t/, "")
+        : v,
+    z.enum(TIER_FILTER_VALUES),
+  )
+  .optional()
+  .describe(
+    `Only return jobs in this tier. Sub-tier ('1a') matches exactly; top-level ('1') matches all of that tier. One of: ${TIER_FILTER_VALUES.join(", ")}.`,
+  );
+
+// An enum rather than a described string, for the same reason status is one:
+// a small local model fills an enum-constrained slot and ignores prose hints.
 // It sent "On-site" — the posting's own spelling — and when that was rejected
 // it dropped the field entirely, losing a value the posting stated. The
 // preprocess folds case and separators through matchEnumEntry, so "On-site",
@@ -51,6 +91,7 @@ export const McpAddJobInputShape = {
   jobUrl: z.string().url().optional().describe("Direct URL to the job posting"),
   salaryRange: z.string().optional().describe("Salary range as a free-form string, e.g. '$120k–$150k' or '100,000 CAD'"),
   tags: z.array(z.string()).optional().describe("Skills required for the job (max 10 applied, extras are dropped). Tags are created if they don't exist. e.g. ['React', 'TypeScript', 'Node.js']"),
+  tier: tierField,
   allowDuplicate: z
     .boolean()
     .optional()
@@ -168,6 +209,7 @@ export const McpListJobsInputShape = {
     .min(1)
     .optional()
     .describe("Case-insensitive substring match on company name, e.g. 'Acme'."),
+  tier: tierFilterField,
   limit: z
     .number()
     .int()
@@ -237,6 +279,7 @@ export const McpUpdateJobInputShape = {
     .describe(
       "Skills required for the job, e.g. ['React', 'TypeScript']. Replaces the job's existing tags wholesale rather than merging, so include the tags returned by find_job that should be kept (max 10 applied).",
     ),
+  tier: tierField,
 };
 
 export const McpUpdateJobSchema = z.object({

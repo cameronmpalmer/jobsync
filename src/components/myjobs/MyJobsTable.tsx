@@ -17,6 +17,7 @@ import { DeleteAlertDialog } from "../DeleteAlertDialog";
 import { CircularScore } from "@/components/CircularScore";
 import { JobStatusBadge } from "./JobStatusBadge";
 import { JobActionsMenu } from "./JobActionsMenu";
+import { getTierBadgeColor } from "@/lib/badge-colors";
 
 type MyJobsTableProps = {
   jobs: JobResponse[];
@@ -55,6 +56,7 @@ function MyJobsTable({
             <TableHead>Title</TableHead>
             <TableHead>Company</TableHead>
             <TableHead className="hidden md:table-cell">Location</TableHead>
+            <TableHead className="hidden md:table-cell">Tier</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="hidden md:table-cell">Match</TableHead>
             <TableHead className="hidden md:table-cell">Source</TableHead>
@@ -102,6 +104,19 @@ function MyJobsTable({
                 </TableCell>
                 <TableCell className="hidden md:table-cell whitespace-nowrap max-w-[120px]">
                   <span className="block truncate">{job.Location?.label}</span>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {job.tier ? (
+                    <Badge
+                      variant="secondary"
+                      className={`h-5 px-1.5 py-0 text-xs text-white ${getTierBadgeColor(job.tier)}`}
+                      title={`Fit tier ${job.tier}`}
+                    >
+                      T{job.tier}
+                    </Badge>
+                  ) : (
+                    <span className="text-muted-foreground">-</span>
+                  )}
                 </TableCell>
                 <TableCell>
                   <JobStatusBadge

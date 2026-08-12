@@ -46,6 +46,7 @@ describe("handleListJobs", () => {
         appliedDate: new Date("2026-08-02T10:00:00Z"),
         matchScore: 82,
         salaryRange: "$150k-$180k",
+        tier: "1b",
         Status: { value: "applied" },
         JobTitle: { label: "AI Solutions Engineer" },
         Company: { label: "Acme" },
@@ -63,25 +64,36 @@ describe("handleListJobs", () => {
     expect(text).toContain("82%");
     expect(text).toContain("$150k-$180k");
     expect(text).toContain("Remote, AI");
+    expect(text).toContain("[T1b]");
 
     // Must never leak other users' data: query is filtered by userId
     const where = (prisma.job.findMany as any).mock.calls[0][0].where;
     expect(where.userId).toBe("user-1");
   });
 
-  it("passes status, applied, company and limit filters through", async () => {
+  it("passes status, tier, applied, company and limit filters through", async () => {
     (prisma.job.findMany as any).mockResolvedValue([]);
 
     await handleListJobs(
-      { status: "interview", applied: true, company: "Acme", limit: 10 },
+      { status: "interview", tier: "1a", applied: true, company: "Acme", limit: 10 },
       "user-1",
     );
 
     const call = (prisma.job.findMany as any).mock.calls[0][0];
     expect(call.where.Status).toEqual({ value: "interview" });
+    expect(call.where.tier).toBe("1a");
     expect(call.where.applied).toBe(true);
     expect(call.where.Company).toEqual({ label: { contains: "Acme" } });
     expect(call.take).toBe(10);
+  });
+
+  it("expands a top-level tier filter to sub-tiers via prefix match", async () => {
+    (prisma.job.findMany as any).mockResolvedValue([]);
+
+    await handleListJobs({ tier: "1", limit: 50 }, "user-1");
+
+    const call = (prisma.job.findMany as any).mock.calls[0][0];
+    expect(call.where.tier).toEqual({ startsWith: "1" });
   });
 
   it("caps the limit at the server maximum", async () => {

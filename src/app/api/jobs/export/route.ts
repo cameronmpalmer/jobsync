@@ -18,6 +18,7 @@ const FIELDS: string[] = [
   "Location",
   "JobSource",
   "Status",
+  "Tier",
 ];
 
 const extractLabel = (field: { label?: string } | undefined): string => {
@@ -57,6 +58,7 @@ const transformJobData = (
     Location: extractLabel(job.Location),
     JobSource: extractLabel(job.JobSource),
     Status: extractLabel(job.Status),
+    Tier: job.tier ? `T${job.tier}` : "N/A",
   };
 };
 

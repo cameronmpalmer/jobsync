@@ -321,6 +321,9 @@ model Job {
   matchData       String?
   discoveryStatus String?
   discoveredAt    DateTime?
+  // Fit-tier classification from the W-2 search taxonomy:
+  // "1a" | "1b" | "1c" | "2a" | "2b" | "2c" | "3" | "4" | "5". Null = unevaluated.
+  tier            String?
 
   // MCP provenance: which agent/token created this job (null = UI or automation)
   createdVia      String?

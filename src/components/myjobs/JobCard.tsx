@@ -7,6 +7,7 @@ import { CircularScore } from "@/components/CircularScore";
 import { JobResponse, JobStatus } from "@/models/job.model";
 import { JobStatusBadge } from "./JobStatusBadge";
 import { JobActionsMenu } from "./JobActionsMenu";
+import { getTierBadgeColor } from "@/lib/badge-colors";
 
 type JobCardProps = {
   job: JobResponse;
@@ -55,6 +56,15 @@ export function JobCard({
               >
                 <StickyNote className="mr-0.5 h-3 w-3" />
                 {notesCount}
+              </Badge>
+            )}
+            {job.tier && (
+              <Badge
+                variant="secondary"
+                className={`h-5 shrink-0 px-1.5 py-0 text-xs text-white ${getTierBadgeColor(job.tier)}`}
+                title={`Fit tier ${job.tier}`}
+              >
+                T{job.tier}
               </Badge>
             )}
           </div>

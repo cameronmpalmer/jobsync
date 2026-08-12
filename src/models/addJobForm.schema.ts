@@ -50,6 +50,10 @@ export const AddJobFormSchema = z.object({
   //
   dateApplied: z.date().optional(),
   salaryRange: z.string(),
+  tier: z
+    .string()
+    .optional()
+    .describe("Fit-tier classification: 1a-1c, 2a-2c, 3, 4, 5. Empty = unevaluated."),
   jobDescription: z
     .string({
       error: "Job description is required.",

@@ -57,19 +57,27 @@ export const getJobsList = async (
     const skip = (page - 1) * limit;
 
     const filterBy = filter
-      ? filter === Object.keys(JOB_TYPES)[1]
+      ? filter.startsWith("tier:")
         ? {
-            jobType: filter,
+            // "tier:1" matches all sub-tiers (1a/1b/1c) via prefix;
+            // "tier:1a" matches exactly.
+            tier: /^tier:[1-5]$/.test(filter)
+              ? { startsWith: filter.slice(5) }
+              : filter.slice(5),
           }
-        : filter === "accepted" || filter === "dismissed"
+        : filter === Object.keys(JOB_TYPES)[1]
           ? {
-              discoveryStatus: filter,
+              jobType: filter,
             }
-          : {
-              Status: {
-                value: filter,
-              },
-            }
+          : filter === "accepted" || filter === "dismissed"
+            ? {
+                discoveryStatus: filter,
+              }
+            : {
+                Status: {
+                  value: filter,
+                },
+              }
       : {};
 
     const whereClause: any = {
@@ -353,6 +361,7 @@ export const addJob = async (
       resume,
       coverLetter,
       tags,
+      tier,
     } = data;
 
     const job = await createJobRecord({
@@ -373,6 +382,7 @@ export const addJob = async (
       resumeId: resume,
       coverLetterId: coverLetter,
       tagIds: tags ?? [],
+      tier: tier || null,
     });
     revalidatePath("/dashboard");
     return { success: true, data: job };
@@ -413,6 +423,7 @@ export const updateJob = async (
       resume,
       coverLetter,
       tags,
+      tier,
     } = data;
 
     const tagIds = tags ?? [];
@@ -439,6 +450,7 @@ export const updateJob = async (
         applied,
         resumeId: resume,
         coverLetterId: coverLetter,
+        tier: tier || null,
         tags: { set: tagIds.map((id) => ({ id })) },
       },
     });

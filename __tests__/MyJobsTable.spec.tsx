@@ -111,7 +111,7 @@ describe("MyJobsTable", () => {
         onAddNote={vi.fn()}
       />,
     );
-    expect(screen.getByText("-")).toBeInTheDocument();
+    expect(screen.getAllByText("-").length).toBeGreaterThanOrEqual(1);
   });
 
   it("shows a notes count badge only when the job has notes", () => {

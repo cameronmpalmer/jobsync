@@ -64,3 +64,21 @@ export const DOCUMENT_TYPE_BADGE_COLORS: Record<
   resume: "blue",
   "cover-letter": "violet",
 };
+
+// Tier badges: green shades for T1 (target), amber for T2 (concession),
+// slate for T3/T4 (weak/stretch), red for T5 (disqualified).
+export const TIER_BADGE_COLORS: Record<string, BadgeColor> = {
+  "1a": "emerald",
+  "1b": "emerald",
+  "1c": "emerald",
+  "2a": "amber",
+  "2b": "amber",
+  "2c": "amber",
+  "3": "slate",
+  "4": "slate",
+  "5": "red",
+};
+
+export function getTierBadgeColor(tier: string): BadgeColor {
+  return TIER_BADGE_COLORS[tier] ?? "slate";
+}

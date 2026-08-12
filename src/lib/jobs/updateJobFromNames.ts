@@ -38,6 +38,7 @@ export interface UpdateJobFromNamesInput {
   jobUrl?: string;
   salaryRange?: string;
   tags?: string[];
+  tier?: string;
 }
 
 export interface UpdateJobFromNamesResult {
@@ -120,6 +121,7 @@ export async function updateJobFromNames(
   if (jobTypeValue !== undefined) data.jobType = jobTypeValue;
   if (workplaceTypeValue !== undefined) data.workplaceType = workplaceTypeValue;
   if (input.salaryRange !== undefined) data.salaryRange = input.salaryRange;
+  if (input.tier !== undefined) data.tier = input.tier;
   if (input.dueDate !== undefined) data.dueDate = input.dueDate;
   if (input.jobUrl !== undefined) data.jobUrl = normalizeJobUrl(input.jobUrl);
   if (input.applied !== undefined) data.applied = input.applied;

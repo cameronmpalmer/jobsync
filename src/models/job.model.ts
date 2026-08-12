@@ -57,6 +57,7 @@ export interface JobResponse {
   createdVia?: string | null;
   discoveryStatus?: string | null;
   descriptionCompleteness?: DescriptionCompleteness | null;
+  tier?: string | null;
   _count?: { Notes?: number };
 }
 
