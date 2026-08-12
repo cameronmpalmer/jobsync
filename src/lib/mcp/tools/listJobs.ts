@@ -20,7 +20,7 @@ export async function handleListJobs(
 
   try {
     const where: Record<string, unknown> = { userId };
-    if (input.status) where.status = { is: input.status };
+    if (input.status) where.Status = { value: input.status };
     if (input.applied !== undefined) where.applied = input.applied;
     if (input.company) where.company = { contains: input.company };
 

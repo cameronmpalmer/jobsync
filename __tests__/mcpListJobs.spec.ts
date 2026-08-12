@@ -78,7 +78,7 @@ describe("handleListJobs", () => {
     );
 
     const call = (prisma.job.findMany as any).mock.calls[0][0];
-    expect(call.where.status?.is).toBe("interview");
+    expect(call.where.Status).toEqual({ value: "interview" });
     expect(call.where.applied).toBe(true);
     expect(call.where.company?.contains).toBe("Acme");
     expect(call.take).toBe(10);
