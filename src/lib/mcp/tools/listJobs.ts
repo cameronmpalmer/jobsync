@@ -22,7 +22,7 @@ export async function handleListJobs(
     const where: Record<string, unknown> = { userId };
     if (input.status) where.Status = { value: input.status };
     if (input.applied !== undefined) where.applied = input.applied;
-    if (input.company) where.company = { contains: input.company };
+    if (input.company) where.Company = { label: { contains: input.company } };
 
     const jobs = await prisma.job.findMany({
       where,
